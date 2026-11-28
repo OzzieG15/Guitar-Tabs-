@@ -604,6 +604,12 @@ getStepsForTarget(currentSong.key, TARGET_KEYS.at(targetIdx));
     searchInput.oninput = function(e) { searchQuery = e.target.value; renderList(); }; document.getElementById('backBtn').onclick = function() { isPlaying = false; currentSong = null; if (pendingUpdate) { window.location.reload(); return; } playerScreen.classList.add('hidden'); welcomeScreen.classList.remove('hidden'); checkLiveVersion(true); };
 document.getElementById('playPauseBtn').onclick = function() { isPlaying = !isPlaying; lastTick = performance.now(); document.getElementById('playPauseBtn').textContent = isPlaying ? 'Pause' : 'Play'; };
   document.getElementById('restartBtn').onclick = function() { elapsed = 0; isPlaying = true; lastTick = performance.now(); document.getElementById('playPauseBtn').textContent = 'Pause'; renderPlayer(); }; document.getElementById('speedSelect').onchange = function(e) { speed = parseFloat(e.target.value) || 1; };
+         var wl = null;
+    setInterval(function() {
+      var on = isPlaying && currentSong;
+      if (on && !wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(function(s) { wl = s; s.onrelease = function() { wl = null; }; }).catch(function() {});
+      if (!on && wl) { wl.release().catch(function() {}); wl = null; }
+    }, 500);
   var modal = document.getElementById('importModal');
   var mHead = document.createElement('div'); mHead.className = 'm-head';
   var mTitle = document.createElement('div'); mTitle.className = 'm-title'; mTitle.textContent = 'Smart Builder (Auto-Timestamps)';
