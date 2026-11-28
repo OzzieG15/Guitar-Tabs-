@@ -375,10 +375,11 @@
         }
         rawSecs.push(curSec);
       } else if (curSec) {
-        var chords = [];
-        var cleanText = line.replace(/\(([^)]+)\)/g, function(_, c) { if (chords.indexOf(c) === -1) chords.push(c); return ''; }).replace(/\s+/g, ' ').trim();
-        curSec.rows.push({ text: cleanText, raw: line, chords: chords, isInst: false });
-      }
+          var chords = [];
+          var cleanText = line.replace(/\(([^)]+)\)/g, function(_, c) { window._lastCh = c; if (chords.indexOf(c) === -1) chords.push(c); return ''; }).replace(/\s+/g, ' ').trim();
+          if (!chords.length && window._lastCh) chords.push(window._lastCh);
+          curSec.rows.push({ text: cleanText, raw: line, chords: chords, isInst: false });
+        }
     });
     var rows = [];
     rawSecs.forEach(function(sec, idx) {
