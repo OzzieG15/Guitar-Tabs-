@@ -1022,9 +1022,9 @@ function showChordDiagram(name) {
               } else {
           var pin = prompt('Enter Owner PIN:');
           if (pin !== null) {
-            crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin)).then(function(buf) {
+            crypto.subtle.digest('SHA-256', new TextEncoder().encode('OzziePlay2026_' + pin)).then(function(buf) {
               var hex = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
-              if (hex === '37c39c93d0e248ee3b4930a7896fa0e69df54bb12035eac4527ed095af52cf2a') {
+              if (hex === 'ae65aea8c128fcd115e423e48d99d502c6d2127b8766d4191ab82061eb2ff8cf') {
                 isOwner = true;
                 localStorage.setItem('ozzie_owner_unlocked', '1'); syncOwnerUI();
                 alert('Owner mode unlocked! + Smart Builder is active.');
