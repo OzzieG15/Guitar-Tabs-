@@ -1686,7 +1686,7 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
           function detectPitch(buf, sr) {
             var SIZE = buf.length, rms = 0;
             for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
-                        if (Math.sqrt(rms / SIZE) < 0.026) return -1;
+                        if (Math.sqrt(rms / SIZE) < 0.015) return -1;
             var r1 = 0, r2 = SIZE - 1, thres = 0.2;
             for (var i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
             for (var i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
@@ -1696,7 +1696,7 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
             var d = 0; while (c[d] > c[d + 1]) d++;
             var maxval = -1, maxpos = -1;
             for (var i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
-            if (maxval / c[0] < 0.88) return -1;
+            if (maxval / c[0] < 0.78) return -1;
             var T0 = maxpos, x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
             var a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
             if (a) T0 = T0 - b / (2 * a);
@@ -1708,7 +1708,7 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
             var buf = new Float32Array(analyser.fftSize);
             analyser.getFloatTimeDomainData(buf);
             var hz = detectPitch(buf, actx.sampleRate);
-            if (hz > 70 && hz < 520) {
+            if (hz > 55 && hz < 1050) {
               var midi = 12 * (Math.log(hz / 440) / Math.LN2) + 69;
               var rounded = Math.round(midi);
               if (rounded === lastMidi) { holdCount++; } else { lastMidi = rounded; holdCount = 1; }
@@ -1741,7 +1741,7 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
                 if (tModal.classList.contains('hidden')) { s.getTracks().forEach(function(t) { t.stop(); }); return; }
                 stream = s;
                 var src = actx.createMediaStreamSource(stream);
-                analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+                analyser = actx.createAnalyser(); analyser.fftSize = 4096;
                 src.connect(analyser);
                 tStatus.textContent = 'Listening... pluck a string';
                 updateLoop();
