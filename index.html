@@ -68,10 +68,10 @@
   .artist-count { font-size: 12px; background: #1E293B; color: #38BDF8; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
   .artist-songs { padding-left: 10px; background: #000000; }
   #playerScreen { display: flex; flex-direction: column; height: 100%; background: #0F172A; }
-  .p-top { padding: 10px 14px 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0F172A; }
+  .p-top { padding: 8px 14px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; background: #0F172A; }
   .p-song-btn {
     background: transparent; border: none; color: #F8FAFC; font-size: 15px; font-weight: 700;
-    text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-align: left; cursor: pointer; flex: 1 1 100%; min-width: 0; padding: 0;
   }
   .p-key-pill {
     background: #1E293B; border: 1px solid #FACC15; color: #FACC15; font-size: 12px; font-weight: 800;
