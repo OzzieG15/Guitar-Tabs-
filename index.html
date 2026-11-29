@@ -1576,7 +1576,7 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
               });
               var notes = document.createElement('div');
               notes.className = 'oz-clean-guide-notes';
-                  notes.style.cssText = 'margin:10px 0 14px;font-size:13px;color:#E2E8F0;text-align:left;line-height:1.45;max-height:56vh;overflow-y:auto;padding-right:4px;';
+notes.style.cssText = 'margin:10px 0 6px;font-size:13px;color:#E2E8F0;text-align:left;line-height:1.45;max-height:42vh;overflow-y:auto;padding-right:4px;';
               notes.innerHTML = '<div style="margin-bottom:7px;">• <strong>Start Playing:</strong> Songs open paused—tap <strong>Play</strong> when ready to scroll.</div>' +
                 '<div style="margin-bottom:7px;">• <strong>Chords:</strong> Tap any blue chord to pause and view finger diagrams.</div>' +
  '<div style="margin-bottom:7px;">• <strong>Instrument:</strong> Pick <strong>Guitar</strong> or <strong>Ukulele</strong> on the home screen first.</div>' +
@@ -1588,8 +1588,8 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
                 '<div style="margin-bottom:7px;">• <strong>Request Song:</strong> Tap <strong>+ Request Song</strong> to send requests to Ozzie.</div>' +
 '<div>• <strong>Tip Jar:</strong> Buy Ozzie a coffee or strings on Cash App (<strong>$ozzgm</strong>).</div>' +
  '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #334155;font-size:11px;color:#94A3B8;line-height:1.4;text-align:center;">© 2026 Ozzie\'s Play App. All rights reserved.<br>Song lyrics and chord progressions are provided for personal practice and educational study only.</div>';
-
-              if (gotItBtn) { card.insertBefore(notes, gotItBtn); } else { card.appendChild(notes); }
+                  var scrollHint = document.createElement('div'); scrollHint.style.cssText = 'font-size:11px;font-weight:700;color:#FACC15;text-align:center;margin-bottom:8px;opacity:0.9;'; scrollHint.textContent = '↕ Scroll list for more';
+                  if (gotItBtn) { card.insertBefore(notes, gotItBtn); card.insertBefore(scrollHint, gotItBtn); } else { card.appendChild(notes); card.appendChild(scrollHint); }
             }
           }
         });
