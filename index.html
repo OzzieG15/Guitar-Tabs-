@@ -200,7 +200,6 @@
                   <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn-import" id="helpBtn" style="padding:7px 10px;">?</button>
         <button class="btn-import" id="openImportBtn">+ Request Song</button>
- <button class="btn-import" id="tunerBtn" style="padding:7px 10px; font-weight:800;">Tuner</button>       
       </div>
     </div>
         <div id="installBanner" class="hidden"></div>
@@ -224,6 +223,7 @@
     <div class="p-top">
       <button class="p-song-btn" id="backBtn">Song Title — Artist ▾</button>
       <button class="p-key-pill" id="keyPill" title="Tap to transpose key">Key: G ▾</button>
+                   <button class="p-key-pill" id="playerTunerBtn" title="Open Chromatic Tuner">Tuner</button>
     </div>
     <div class="p-sec-bar">
       <div id="countdownBox"></div>
@@ -1516,11 +1516,9 @@ headerRow.firstElementChild.appendChild(rndBtn);
       '<span>Guitar</span></button>' +
       '<button id="ozPickUke" type="button" style="padding:5px 13px 5px 7px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #334155;background:#0F172A;color:#CBD5E1;display:inline-flex;align-items:center;gap:7px;">' +
       '<span style="width:24px;height:24px;border-radius:50%;border:1px solid #D4AF37;background:#0A192F url(\'1795397663407.jpg\') 82% 48% / 220% auto no-repeat;flex-shrink:0;"></span>' +
-      '<span>Ukulele</span></button>';
-
-    searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
-
-
+        '<span>Ukulele</span></button>' +
+        '<button id="tunerBtn" type="button" style="margin-left:auto;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #334155;background:#0F172A;color:#FACC15;display:inline-flex;align-items:center;gap:5px;">Tuner</button>';
+searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
     function paintInstBtns() {
       var gBtn = document.getElementById('ozPickGtr');
       var uBtn = document.getElementById('ozPickUke');
@@ -1641,7 +1639,7 @@ headerRow.firstElementChild.appendChild(rndBtn);
     }); 
              (function() {
           var tBtn = document.getElementById('tunerBtn'), tModal = document.getElementById('tunerModal');
-          if (!tBtn || !tModal) return;
+          if (!tModal) return;
           var tClose = document.getElementById('tnCloseBtn'), tNote = document.getElementById('tnNote');
           var tStatus = document.getElementById('tnStatus'), tNeedle = document.getElementById('tnNeedle');
           var tCents = document.getElementById('tnCents'), tTones = document.getElementById('tnTones');
@@ -1752,12 +1750,22 @@ headerRow.firstElementChild.appendChild(rndBtn);
             tStatus.className = 'tn-badge'; tStatus.textContent = 'Pluck a string or tap a tone';
             tCents.textContent = '0¢';
           }
-          tBtn.onclick = function() {
+          function openTuner() {
+            var pp = document.getElementById('playPauseBtn');
+            if (pp && pp.textContent === 'Pause') pp.click();
+            if (typeof ozInstChoice !== 'undefined' && ozInstChoice === 'ukulele') {
+              mode = 'uke'; mUke.classList.add('active'); mGtr.classList.remove('active');
+            } else {
+              mode = 'gtr'; mGtr.classList.add('active'); mUke.classList.remove('active');
+            }
             renderTones();
             tModal.classList.remove('hidden');
             if (history && history.pushState) history.pushState({ tunerOpen: true }, '');
             startMic();
-          };
+          }
+          document.addEventListener('click', function(e) {
+            if (e.target && (e.target.id === 'tunerBtn' || e.target.id === 'playerTunerBtn')) openTuner();
+          });
           tClose.onclick = function() {
             closeTuner();
             if (history && history.state && history.state.tunerOpen) history.back();
