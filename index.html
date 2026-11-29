@@ -172,6 +172,21 @@
   .owner-ai { background: #2563EB; color: #FFFFFF; }
   .owner-songs { background: #16A34A; color: #FFFFFF; }
   .owner-app { background: #FACC15; color: #0F172A; }
+         #tunerCard { position: relative; overflow: hidden; background: #0F172A; border: 1px solid #334155; border-radius: 16px; padding: 18px 16px; width: 100%; max-width: 340px; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
+    #tunerCard::before { content: ""; position: absolute; inset: 0; background: url('image_4a623bff.jpg') center/cover no-repeat; opacity: 0.14; pointer-events: none; z-index: 0; }
+    #tunerCard > * { position: relative; z-index: 1; }
+    .tn-note { font-size: 46px; font-weight: 900; line-height: 1.05; color: #F8FAFC; margin: 4px 0 2px; transition: color 0.15s, text-shadow 0.15s; }
+    .tn-note.in-tune { color: #34D399; text-shadow: 0 0 18px rgba(52,211,153,0.75); }
+    .tn-gauge { position: relative; height: 26px; background: #020617; border: 1px solid #334155; border-radius: 13px; margin: 12px 0 8px; overflow: hidden; }
+    .tn-center-mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #34D399; transform: translateX(-50%); opacity: 0.85; }
+    .tn-needle { position: absolute; top: 3px; bottom: 3px; width: 8px; border-radius: 4px; left: 50%; transform: translateX(-50%); background: #EF4444; transition: left 0.08s linear, background-color 0.12s, box-shadow 0.12s; }
+    .tn-needle.close { background: #F59E0B; box-shadow: 0 0 10px rgba(245,158,11,0.7); }
+    .tn-needle.in-tune { background: #10B981; box-shadow: 0 0 14px rgba(16,185,129,0.95); }
+    .tn-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; padding: 3px 10px; border-radius: 999px; background: #1E293B; color: #94A3B8; border: 1px solid #334155; }
+    .tn-badge.in-tune { background: rgba(16,185,129,0.18); color: #34D399; border-color: #10B981; box-shadow: 0 0 12px rgba(16,185,129,0.45); }
+    .tn-tones { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+    .tn-tone-btn { background: rgba(30,41,59,0.9); color: #F8FAFC; border: 1px solid #475569; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .tn-tone-btn.active { background: #2563EB; border-color: #60A5FA; color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -185,6 +200,7 @@
                   <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn-import" id="helpBtn" style="padding:7px 10px;">?</button>
         <button class="btn-import" id="openImportBtn">+ Request Song</button>
+ <button class="btn-import" id="tunerBtn" style="padding:7px 10px; font-weight:800;">Tuner</button>       
       </div>
     </div>
         <div id="installBanner" class="hidden"></div>
@@ -231,6 +247,32 @@
   </div>
   <div id="importModal" class="hidden"></div>
   <div id="chordModal" class="hidden"></div>
+      <div id="tunerModal" class="hidden" style="position:fixed; inset:0; background:rgba(2,6,23,0.88); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
+        <div id="tunerCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:15px; font-weight:900; color:#F8FAFC;">Chromatic Tuner</span>
+            <div style="display:flex; gap:6px;">
+              <button id="tnModeGtr" class="tn-tone-btn active" type="button">Guitar</button>
+              <button id="tnModeUke" class="tn-tone-btn" type="button">Ukulele</button>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <div id="tnNote" class="tn-note">--</div>
+            <div id="tnStatus" class="tn-badge">Pluck a string or tap a tone</div>
+            <div class="tn-gauge">
+              <div class="tn-center-mark"></div>
+              <div id="tnNeedle" class="tn-needle"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#94A3B8; font-weight:700;">
+              <span>-50¢ Flat</span>
+              <span id="tnCents">0¢</span>
+              <span>+50¢ Sharp</span>
+            </div>
+          </div>
+          <div id="tnTones" class="tn-tones"></div>
+          <button id="tnCloseBtn" class="c-close" type="button">Done</button>
+        </div>
+      </div>
 </div>
 <script src="songs.js"></script>
 <script>
@@ -298,8 +340,7 @@
     songList.innerHTML = '';
     if (activeTab === 'By Artist') {
       var groups = {};
-      filtered.forEach(function(s) { (groups[s.artist] = groups[s.artist] || []).push(s); });
-      Object.keys(groups).sort().forEach(function(artist) {
+      filtered.forEach(function(s) { (groups[s.artist] = groups[s.artist] || []).push(s); });      Object.keys(groups).sort().forEach(function(artist) {
         var wrap = document.createElement('div'); wrap.className = 'artist-group';
         var head = document.createElement('div'); head.className = 'artist-header';
         var nm = document.createElement('span'); nm.className = 'artist-name'; nm.textContent = artist;
@@ -309,7 +350,7 @@
         wrap.appendChild(head);
         if (expandedArtist === artist || q) {
           var sub = document.createElement('div'); sub.className = 'artist-songs';
-          groups[artist].forEach(function(song) { sub.appendChild(makeSongItem(song)); });
+groups[artist].forEach(function(song) { sub.appendChild(makeSongItem(song)); });
           wrap.appendChild(sub);
         }
         songList.appendChild(wrap);
@@ -344,7 +385,7 @@
             var updated = savedCustom.filter(function(item) {
               return !(item.title === song.title && item.artist === song.artist);
             });
-            localStorage.setItem('custom_teleprompter_songs', JSON.stringify(updated));
+localStorage.setItem('custom_teleprompter_songs', JSON.stringify(updated));
             location.reload();
           }
         };
@@ -392,7 +433,7 @@
   function updateKeyPill() {
     if (!currentSong) return;
     var activeKey = targetIdx === 0 ? currentSong.key : TARGET_KEYS.at(targetIdx);
-    document.getElementById('keyPill').textContent = 'Key: ' + activeKey.replace(' Major', '') + ' ▾';
+document.getElementById('keyPill').textContent = 'Key: ' + activeKey.replace(' Major', '') + ' ▾';
   }
   function launchSong(song) {
     currentSong = song;
@@ -401,10 +442,10 @@
     var parsed = parseSongData(song);
     parsedRows = parsed.rows; sections = parsed.sections; currentSong.totalSec = parsed.totalSec;
     elapsed = 0; isPlaying = false; lastTick = performance.now();
-    document.getElementById('backBtn').textContent = song.title + ' — ' + song.artist + ' ▾';
+document.getElementById('backBtn').textContent = song.title + ' — ' + song.artist + ' ▾';
     updateKeyPill();
-    document.getElementById('playPauseBtn').textContent = 'Play';
-    welcomeScreen.classList.add('hidden'); playerScreen.classList.remove('hidden');
+document.getElementById('playPauseBtn').textContent = 'Play';
+welcomeScreen.classList.add('hidden');playerScreen.classList.remove('hidden');
     renderPlayer();
   }
   function renderPlayer() {
@@ -412,7 +453,7 @@
     var activeIdx = 0;
     for (var i = 0; i < parsedRows.length; i++) { if (elapsed >= parsedRows.at(i).time) activeIdx = i; else break; }
     var activeRow = parsedRows.at(activeIdx) || { section: 'Intro', isInst: false };
-    document.getElementById('secLabel').textContent = activeRow.section;
+document.getElementById('secLabel').textContent = activeRow.section;
     var cdBox = document.getElementById('countdownBox'); cdBox.innerHTML = '';
           if (activeRow.isInst && activeRow.section.toLowerCase().indexOf('outro') === -1) {
         var nextVocal = parsedRows.slice(activeIdx + 1).find(function(r) { return !r.isInst; });
@@ -538,14 +579,13 @@ var wordTokens = rawLine.trim().replace(/(\([A-G][#b]?[^)]*\))\s+/g, '$1').split
       for (var k = 0; k < vp.children.length; k++) {
         vp.children[k].style.transform = 'translateY(-' + shiftPx.toFixed(1) + 'px)';
       }
-      vp.firstElementChild.style.opacity = (1 - slidePct).toFixed(2);
+vp.firstElementChild.style.opacity = (1 - slidePct).toFixed(2);
     }
     }); document.getElementById('timerDisplay').textContent = fmtTime(elapsed) + ' / ' + fmtTime(currentSong.totalSec);
     var jumper = document.getElementById('secJumper'); jumper.innerHTML = '';
     var activeSecIdx = 0;
         for (var j = 0; j < sections.length; j++) { if (elapsed >= sections[j].start) activeSecIdx = j; }
-
-    sections.forEach(function(sec, idx) {
+sections.forEach(function(sec, idx) {
       var btn = document.createElement('button');
       btn.className = 'sec-pill' + (idx === activeSecIdx ? ' active' : '');
       btn.textContent = sec.name;
@@ -1599,6 +1639,135 @@ headerRow.firstElementChild.appendChild(rndBtn);
         }
       }, 60);
     }); 
+             (function() {
+          var tBtn = document.getElementById('tunerBtn'), tModal = document.getElementById('tunerModal');
+          if (!tBtn || !tModal) return;
+          var tClose = document.getElementById('tnCloseBtn'), tNote = document.getElementById('tnNote');
+          var tStatus = document.getElementById('tnStatus'), tNeedle = document.getElementById('tnNeedle');
+          var tCents = document.getElementById('tnCents'), tTones = document.getElementById('tnTones');
+          var mGtr = document.getElementById('tnModeGtr'), mUke = document.getElementById('tnModeUke');
+          var NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+          var PRESETS = {
+            gtr: [{n:'E2',f:82.41},{n:'A2',f:110.00},{n:'D3',f:146.83},{n:'G3',f:196.00},{n:'B3',f:246.94},{n:'E4',f:329.63}],
+            uke: [{n:'G4',f:392.00},{n:'C4',f:261.63},{n:'E4',f:329.63},{n:'A4',f:440.00}]
+          };
+          var mode = 'gtr', actx = null, stream = null, analyser = null, rafId = null, toneOsc = null;
+          function renderTones() {
+            tTones.innerHTML = '';
+            PRESETS[mode].forEach(function(p) {
+              var b = document.createElement('button');
+              b.type = 'button'; b.className = 'tn-tone-btn'; b.textContent = p.n;
+              b.onclick = function() { playRefTone(p.f, b); };
+              tTones.appendChild(b);
+            });
+          }
+          function stopTone() {
+            if (toneOsc) { try { toneOsc.stop(); toneOsc.disconnect(); } catch(e) {} toneOsc = null; }
+            var btns = tTones.querySelectorAll('.tn-tone-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+          }
+          function playRefTone(freq, btn) {
+            var wasActive = btn.classList.contains('active');
+            stopTone();
+            if (wasActive) return;
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!actx) actx = new Ctx();
+            if (actx.state === 'suspended') actx.resume();
+            var osc = actx.createOscillator(), gain = actx.createGain();
+            osc.type = 'triangle'; osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, actx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.22, actx.currentTime + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 2.2);
+            osc.connect(gain); gain.connect(actx.destination);
+            osc.start(); osc.stop(actx.currentTime + 2.25);
+            toneOsc = osc; btn.classList.add('active');
+            osc.onended = function() { btn.classList.remove('active'); if (toneOsc === osc) toneOsc = null; };
+          }
+          function detectPitch(buf, sr) {
+            var SIZE = buf.length, rms = 0;
+            for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+            if (Math.sqrt(rms / SIZE) < 0.012) return -1;
+            var r1 = 0, r2 = SIZE - 1, thres = 0.2;
+            for (var i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+            for (var i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+            buf = buf.slice(r1, r2); SIZE = buf.length;
+            var c = new Array(SIZE).fill(0);
+            for (var i = 0; i < SIZE; i++) for (var j = 0; j < SIZE - i; j++) c[i] += buf[j] * buf[j + i];
+            var d = 0; while (c[d] > c[d + 1]) d++;
+            var maxval = -1, maxpos = -1;
+            for (var i = d; i < SIZE; i++) if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+            var T0 = maxpos, x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+            var a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+            if (a) T0 = T0 - b / (2 * a);
+            return sr / T0;
+          }
+          function updateLoop() {
+            if (!analyser || tModal.classList.contains('hidden')) return;
+            var buf = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(buf);
+            var hz = detectPitch(buf, actx.sampleRate);
+            if (hz > 55 && hz < 1100) {
+              var midi = 12 * (Math.log(hz / 440) / Math.LN2) + 69;
+              var rounded = Math.round(midi);
+              var cents = Math.max(-50, Math.min(50, Math.round((midi - rounded) * 100)));
+              var name = NOTES[((rounded % 12) + 12) % 12] + (Math.floor(rounded / 12) - 1);
+              tNote.textContent = name;
+              tCents.textContent = (cents > 0 ? '+' : '') + cents + '¢';
+              tNeedle.style.left = (50 + cents) + '%';
+              var absC = Math.abs(cents);
+              tNote.classList.toggle('in-tune', absC <= 4);
+              tNeedle.className = 'tn-needle' + (absC <= 4 ? ' in-tune' : (absC <= 15 ? ' close' : ''));
+              tStatus.className = 'tn-badge' + (absC <= 4 ? ' in-tune' : '');
+              tStatus.textContent = absC <= 4 ? 'IN TUNE' : (cents < 0 ? 'Tune Up (Flat)' : 'Tune Down (Sharp)');
+            }
+            rafId = requestAnimationFrame(updateLoop);
+          }
+          function startMic() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              tStatus.textContent = 'Mic unavailable — tap a reference tone below'; return;
+            }
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!actx) actx = new Ctx();
+            if (actx.state === 'suspended') actx.resume();
+            navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+              .then(function(s) {
+                if (tModal.classList.contains('hidden')) { s.getTracks().forEach(function(t) { t.stop(); }); return; }
+                stream = s;
+                var src = actx.createMediaStreamSource(stream);
+                analyser = actx.createAnalyser(); analyser.fftSize = 2048;
+                src.connect(analyser);
+                tStatus.textContent = 'Listening... pluck a string';
+                updateLoop();
+              })
+              .catch(function() { tStatus.textContent = 'Mic blocked — tap a reference tone below'; });
+          }
+          function closeTuner() {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+            stopTone();
+            if (stream) { stream.getTracks().forEach(function(t) { t.stop(); }); stream = null; }
+            analyser = null;
+            tModal.classList.add('hidden');
+            tNote.textContent = '--'; tNote.classList.remove('in-tune');
+            tNeedle.className = 'tn-needle'; tNeedle.style.left = '50%';
+            tStatus.className = 'tn-badge'; tStatus.textContent = 'Pluck a string or tap a tone';
+            tCents.textContent = '0¢';
+          }
+          tBtn.onclick = function() {
+            renderTones();
+            tModal.classList.remove('hidden');
+            if (history && history.pushState) history.pushState({ tunerOpen: true }, '');
+            startMic();
+          };
+          tClose.onclick = function() {
+            closeTuner();
+            if (history && history.state && history.state.tunerOpen) history.back();
+          };
+          tModal.onclick = function(e) { if (e.target === tModal) tClose.onclick(); };
+          mGtr.onclick = function() { mode = 'gtr'; mGtr.classList.add('active'); mUke.classList.remove('active'); stopTone(); renderTones(); };
+          mUke.onclick = function() { mode = 'uke'; mUke.classList.add('active'); mGtr.classList.remove('active'); stopTone(); renderTones(); };
+          window.addEventListener('popstate', function() { if (!tModal.classList.contains('hidden')) closeTuner(); });
+          document.addEventListener('visibilitychange', function() { if (document.hidden && !tModal.classList.contains('hidden')) closeTuner(); });
+        })();
 })();
 </script>
 </body>
