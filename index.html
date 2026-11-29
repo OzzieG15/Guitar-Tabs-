@@ -1798,8 +1798,8 @@ notes.style.cssText = 'margin:10px 0 6px;font-size:13px;color:#E2E8F0;text-align
             if (history && history.state && history.state.tunerOpen) history.back();
           };
           tModal.onclick = function(e) { if (e.target === tModal) tClose.onclick(); };
-          mGtr.onclick = function() { mode = 'gtr'; mGtr.classList.add('active'); mUke.classList.remove('active'); stopTone(); renderTones(); };
-          mUke.onclick = function() { mode = 'uke'; mUke.classList.add('active'); mGtr.classList.remove('active'); stopTone(); renderTones(); };
+          mGtr.onclick = function() { mode = 'gtr'; mGtr.classList.add('active'); mUke.classList.remove('active'); stopTone(); renderTones(); var gb = document.getElementById('ozPickGtr'); if (gb) gb.click(); };
+          mUke.onclick = function() { mode = 'uke'; mUke.classList.add('active'); mGtr.classList.remove('active'); stopTone(); renderTones(); var ub = document.getElementById('ozPickUke'); if (ub) ub.click(); };
           window.addEventListener('popstate', function() { if (!tModal.classList.contains('hidden')) closeTuner(); });
           document.addEventListener('visibilitychange', function() { if (document.hidden && !tModal.classList.contains('hidden')) closeTuner(); });
         })();
