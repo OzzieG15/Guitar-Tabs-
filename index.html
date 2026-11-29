@@ -329,7 +329,6 @@
     var bk = document.createElement('span'); bk.className = 'badge-key'; bk.textContent = song.key.replace(' Major', '');
         meta.appendChild(bl); meta.appendChild(bk);
     div.appendChild(left); div.appendChild(meta);
-
           if (localStorage.getItem('ozzie_owner_unlocked') === '1') {
       var savedCustom = JSON.parse(localStorage.getItem('custom_teleprompter_songs') || '[]');
       var isCustomMatch = savedCustom.some(function(item) {
@@ -352,8 +351,6 @@
         meta.appendChild(delBtn);
       }
     }
-
-
    div.onclick = function() { launchSong(song); };
     return div;
   }
@@ -441,7 +438,12 @@
     var content = document.createElement('div'); content.className = 'row-content';
         var rawLine = r.raw || r.text || '';
     if (rawLine.indexOf('(') !== -1 && !r.isInst) {
-                  var lyricWrap = document.createElement('div');
+               if (rawLine.trim().charAt(0) !== '(' && r.chords && r.chords.length > 0 && !/^\([A-G][#b]?[^)]*\)/.test(rawLine.trim())) {
+        var prevActive = parsedRows[activeIdx + idx - 1];
+        var heldChord = prevActive && prevActive.chords && prevActive.chords.length ? prevActive.chords[prevActive.chords.length - 1] : null;
+        if (heldChord) rawLine = '(' + heldChord + ') ' + rawLine.trim();
+}
+ var lyricWrap = document.createElement('div');
       lyricWrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 8px;line-height:1.25;';
 var wordTokens = rawLine.trim().replace(/(\([A-G][#b]?[^)]*\))\s+/g, '$1').split(/\s+/);
   wordTokens.forEach(function(token) {
