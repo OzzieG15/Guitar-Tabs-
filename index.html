@@ -269,7 +269,9 @@
               <span>+50¢ Sharp</span>
             </div>
           </div>
-          <div id="tnTones" class="tn-tones"></div>
+          <div style="margin-top:12px; font-size:12px; font-weight:800; color:#E2E8F0; text-align:center;">Tap a string to hear its note:</div>
+          <div id="tnTones" class="tn-tones" style="margin-top:6px;"></div>
+          <button id="tnMicBtn" type="button" style="width:100%; margin-top:10px; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer; border:1px solid #D4AF37; background:#0A192F; color:#FACC15;">Use Mic (Live Needle)</button>
           <button id="tnCloseBtn" class="c-close" type="button">Done</button>
         </div>
       </div>
@@ -1761,10 +1763,23 @@ searchEl.parentNode.insertBefore(instBar, searchEl.nextSibling);
             renderTones();
             tModal.classList.remove('hidden');
             if (history && history.pushState) history.pushState({ tunerOpen: true }, '');
-            startMic();
+            tStatus.textContent = 'Tap a string below or Use Mic';
+            var mb = document.getElementById('tnMicBtn');
+            if (mb) mb.textContent = 'Use Mic (Live Needle)';
           }
           document.addEventListener('click', function(e) {
-            if (e.target && (e.target.id === 'tunerBtn' || e.target.id === 'playerTunerBtn')) openTuner();
+            if (e.target && e.target.closest && e.target.closest('#tunerBtn, #playerTunerBtn')) openTuner();
+            if (e.target && e.target.id === 'tnMicBtn') {
+              if (stream) {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                stream.getTracks().forEach(function(t) { t.stop(); }); stream = null; analyser = null;
+                tStatus.textContent = 'Mic stopped — tap a string below';
+                e.target.textContent = 'Use Mic (Live Needle)';
+              } else {
+                startMic();
+                e.target.textContent = 'Stop Mic';
+              }
+            }
           });
           tClose.onclick = function() {
             closeTuner();
